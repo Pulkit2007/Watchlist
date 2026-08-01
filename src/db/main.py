@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,  # Modern SQLAlchemy 2.0 helper
     create_async_engine,
 )
-from config import Config
+from src.config import Config
 from sqlmodel import SQLModel
 
 DATABASE_URL = Config.DATABASE_URL
