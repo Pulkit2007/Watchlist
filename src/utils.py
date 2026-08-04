@@ -1,5 +1,6 @@
 # utils.py
-
+import uuid
+import logging
 from datetime import datetime, timedelta, timezone
 from src.config import Config
 import jwt
@@ -7,7 +8,7 @@ from passlib.context import CryptContext
 
 SECRET_KEY = Config.JWT_SECRET
 ALGORITHM = Config.JWT_ALGO
-ACCESS_TOKEN_EXPIRE_MINUTES = Config.EXPIRY
+ACCESS_TOKEN_EXPIRY = Config.EXPIRY
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -24,26 +25,37 @@ def verify_password(password: str, hashed_password: str) -> bool:
 
 # ---------------- JWT ---------------- #
 
-def create_access_token(data: dict) -> str:
-    payload = data.copy()
 
-    expire = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+def create_access_token(
+    user_data: dict, expiry: timedelta = None, refresh: bool = False
+):
+    payload = {}
+
+    payload["user"] = user_data
+    payload["exp"] = datetime.now() + (
+        expiry if expiry is not None else timedelta(seconds=ACCESS_TOKEN_EXPIRY)
     )
+    payload["jti"] = str(uuid.uuid4())
 
-    payload["exp"] = expire
+    payload["refresh"] = refresh
 
-    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    token = jwt.encode(
+        payload=payload, key=Config.JWT_SECRET, algorithm=ALGORITHM
+    )
 
     return token
 
 
-def decode_access_token(token: str) -> dict:
-    payload = jwt.decode(
-        token,
-        SECRET_KEY,
-        algorithms=[ALGORITHM],
-    )
+def decode_token(token: str) -> dict:
+    try:
+        token_data = jwt.decode(
+            jwt=token, key=Config.JWT_SECRET, algorithm=ALGORITHM
+        )
 
-    return payload
+        return token_data
+
+    except jwt.PyJWTError as e:
+        logging.exception(e)
+        return None
+
 

@@ -1,9 +1,10 @@
 from datetime import datetime
-
+import uuid
 from pydantic import BaseModel, Field
 
 
 class UserModel(BaseModel):
+    uid : uuid.UUID
     email : str = Field(max_length=25)
     password : str = Field(max_length=8)
     about : str = Field(max_length=300)
@@ -18,3 +19,8 @@ class UserResponse(BaseModel):
     role : str
     created_at : datetime
     updated_at : datetime
+
+class UserLogin(BaseModel):
+    email : str
+    password : str
+    

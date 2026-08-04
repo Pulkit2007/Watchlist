@@ -8,7 +8,6 @@ from src.utils import hash_password
 
 
 class UserService:
-
     async def get_user_by_email(
         self, email: str, session: AsyncSession = Depends(get_async_session)
     ):
@@ -16,11 +15,11 @@ class UserService:
 
         result = await session.execute(statement)
 
-        return result.first()
+        return result.scalar_one_or_none()
 
-
-
-    async def user_exist(self, email : str,session: AsyncSession = Depends(get_async_session) ):
+    async def user_exist(
+        self, email: str, session: AsyncSession = Depends(get_async_session)
+    ):
         user_exist = await self.get_user_by_email(email, session)
 
         return user_exist is not None
