@@ -1,5 +1,5 @@
 from datetime import timedelta
-
+from src.dependencies import AccessTokenBearer, get_current_user
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -14,7 +14,14 @@ user_service = UserService()
 
 REFRESH_TOKEN_EXPIRY = 2
 
-@user_router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@user_router.get("/me", response_model=UserResponse)
+async def get_user(user = Depends(get_current_user)):
+
+    return user
+
+@user_router.post(
+    "/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+)
 async def singup_function(
     user_data: UserModel, session: AsyncSession = Depends(get_async_session)
 ):
@@ -22,14 +29,19 @@ async def singup_function(
     password = user_data.password
 
     if await user_service.user_exist(email, session):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="User already exists")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="User already exists"
+        )
 
     new_user = await user_service.create_new_user(user_data, session)
 
     return new_user
 
+
 @user_router.post("/login")
-async def user_login(user : UserLogin, session: AsyncSession = Depends(get_async_session) ):
+async def user_login(
+    user: UserLogin, session: AsyncSession = Depends(get_async_session)
+):
     email = user.email
     password = user.password
 
@@ -39,15 +51,23 @@ async def user_login(user : UserLogin, session: AsyncSession = Depends(get_async
         password_valid = verify_password(password, user_data.password)
 
         if password_valid:
-            access_token = create_access_token(user_data={"email": user_data.email,
-                                                          "user_uid": str(user_data.uid),
-                                                          "role": user_data.role})
-            refresh_token = create_access_token(user_data={"email": user_data.email,
-                                                          "user_uid": str(user_data.uid)}, 
-                                                          refresh = True,
-                                                          expiry= timedelta(days= REFRESH_TOKEN_EXPIRY))
+            access_token = create_access_token(
+                user_data={
+                    "email": user_data.email,
+                    "user_uid": str(user_data.uid),
+                    "role": user_data.role,
+                }
+            )
+            refresh_token = create_access_token(
+                user_data={"email": user_data.email, "user_uid": str(user_data.uid)},
+                refresh=True,
+                expiry=timedelta(days=REFRESH_TOKEN_EXPIRY),
+            )
 
-            return JSONResponse(content = {"message": "Login Successfull",
-                                           "access_token" : access_token,
-                                           "refresh_token": refresh_token,
-                                           })
+            return JSONResponse(
+                content={
+                    "message": "Login Successfull",
+                    "access_token": access_token,
+                    "refresh_token": refresh_token,
+                }
+            )

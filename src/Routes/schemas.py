@@ -1,5 +1,5 @@
 import uuid
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
@@ -14,7 +14,7 @@ class ContentModel(BaseModel):
 class ContentCreate(BaseModel):
     title : str
     genre : str
-    watched : bool
+    watched : bool = Field(default=False)
 
 class ContentOut(BaseModel):
     title: str

@@ -49,7 +49,7 @@ def create_access_token(
 def decode_token(token: str) -> dict:
     try:
         token_data = jwt.decode(
-            jwt=token, key=Config.JWT_SECRET, algorithm=ALGORITHM
+            jwt=token, key=Config.JWT_SECRET, algorithms=[ALGORITHM]
         )
 
         return token_data
