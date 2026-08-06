@@ -1,6 +1,8 @@
 from datetime import datetime
 import uuid
+from typing import List
 from pydantic import BaseModel, Field
+from src.Routes.schemas import ContentOut
 
 
 class UserModel(BaseModel):
@@ -19,6 +21,7 @@ class UserResponse(BaseModel):
     role : str
     created_at : datetime
     updated_at : datetime
+    content : List[ContentOut]
 
 class UserLogin(BaseModel):
     email : str

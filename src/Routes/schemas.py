@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from datetime import datetime
 
 
+
 class ContentModel(BaseModel):
     uid: uuid.UUID
     title: str
@@ -20,3 +21,4 @@ class ContentOut(BaseModel):
     title: str
     genre : str
     watched: bool
+

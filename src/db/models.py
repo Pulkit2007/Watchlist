@@ -1,6 +1,6 @@
 from datetime import datetime
 from http.cookies import BaseCookie
-from sqlmodel import SQLModel, Field, Column
+from sqlmodel import Relationship, SQLModel, Field, Column
 import uuid
 import sqlalchemy.dialects.postgresql as pg
 import sqlmodel
@@ -14,6 +14,8 @@ class Content(SQLModel, table=True):
     title: str
     genre: str
     watched: bool = Field(default=False)
+    user_id : uuid.UUID = Field(foreign_key="users.uid")
+    user : "User"= Relationship(back_populates='contents', sa_relationship_kwargs={"lazy" : "joined"})
     created_at: datetime = Field(sa_column=Column(pg.TIMESTAMP, default=datetime.now))
     updated_at: datetime = Field(sa_column=Column(pg.TIMESTAMP, default=datetime.now))
 
@@ -27,6 +29,7 @@ class User(SQLModel, table=True):
     password: str
     about: str
     role: str
+    contents : list['Content']= Relationship(back_populates='user', sa_relationship_kwargs={'lazy': 'selectin'})
     is_verified: bool = Field(default=False, nullable=False)
     created_at: datetime = Field(sa_column=Column(pg.TIMESTAMP, default=datetime.now))
     updated_at: datetime = Field(sa_column=Column(pg.TIMESTAMP, default=datetime.now))

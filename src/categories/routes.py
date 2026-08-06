@@ -36,8 +36,11 @@ async def get_all_cats(session: AsyncSession = Depends(get_async_session)):
     result = await session.execute(stat)
     return result.scalars().all()
 
-@categories_router.delete("/categories/delete/{uid}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete(uid : uuid.UUID,session: AsyncSession = Depends(get_async_session) ):
+
+@categories_router.delete(
+    "/categories/delete/{uid}", status_code=status.HTTP_204_NO_CONTENT
+)
+async def delete(uid: uuid.UUID, session: AsyncSession = Depends(get_async_session)):
 
     data = await cat_service.get_cats_by_uid(uid, session)
     print(data)
@@ -48,6 +51,41 @@ async def delete(uid : uuid.UUID,session: AsyncSession = Depends(get_async_sessi
 
         return HTTPException(status_code=status.HTTP_204_NO_CONTENT)
     else:
+        return {"message": f"Category with {uid} was no found"}
 
-        return {}
+
+@categories_router.patch("/categories/patch/{uid}")
+async def update_categories(
+    uid: uuid.UUID,
+    update_body: CategoriesCreate,
+    session: AsyncSession = Depends(get_async_session),
+):
+
+    data = await cat_service.get_cats_by_uid(uid, session)
+
+    if data is not None:
+        cat_update_dict = update_body.model_dump()
+
+        for k, v in cat_update_dict.items():
+            setattr(data, k, v)
+        await session.commit()
+        return data
+
+    else:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+
+@categories_router.get("/categories/search/{uid}")
+async def search_categories(
+    uid: uuid.UUID, session: AsyncSession = Depends(get_async_session)
+):
+
+    data = await cat_service.get_cats_by_uid(uid, session)
+
+    if data:
+        return data
+
+    else:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
 
