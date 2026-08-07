@@ -8,6 +8,8 @@ from sqlmodel import select, desc
 from src.db.models import Categories
 from typing import List
 
+from src.dependencies import AccessTokenBearer
+
 cat_service = CatService()
 categories_router = APIRouter()
 
@@ -18,10 +20,13 @@ categories_router = APIRouter()
     status_code=status.HTTP_201_CREATED,
 )
 async def create_categories(
-    category: CategoriesCreate, session: AsyncSession = Depends(get_async_session)
+    category: CategoriesCreate,
+    session: AsyncSession = Depends(get_async_session),
+    token=Depends(AccessTokenBearer()),
 ):
-
+    user_id = token.get('user')['user_id']
     data = Categories(**(category.model_dump()))
+    data.user_id = user_id
 
     session.add(data)
     await session.commit()
@@ -87,5 +92,3 @@ async def search_categories(
 
     else:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-
-
