@@ -38,7 +38,7 @@ async def adding_elements(
     session.add(db_data)
     await session.commit()
     await session.refresh(db_data)
-    return content
+    return db_data
 
 @router.get("/users-content", response_model=List[Content])
 async def get_user_data(current_user = Depends(get_current_user),token = Depends(AccessTokenBearer()), session : AsyncSession = Depends(get_async_session)):
