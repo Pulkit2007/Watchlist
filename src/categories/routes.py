@@ -8,14 +8,14 @@ from sqlmodel import select, desc
 from src.db.models import Categories
 from typing import List
 
-from src.dependencies import AccessTokenBearer
+from src.dependencies import AccessTokenBearer, get_current_user
 
 cat_service = CatService()
 categories_router = APIRouter()
 
 
 @categories_router.post(
-    "/categories/create",
+    "/create",
     response_model=CategoriesOut,
     status_code=status.HTTP_201_CREATED,
 )
@@ -23,10 +23,10 @@ async def create_categories(
     category: CategoriesCreate,
     session: AsyncSession = Depends(get_async_session),
     token=Depends(AccessTokenBearer()),
+    current_user = Depends(get_current_user)
 ):
-    user_id = token.get('user')['user_id']
+
     data = Categories(**(category.model_dump()))
-    data.user_id = user_id
 
     session.add(data)
     await session.commit()
@@ -34,7 +34,7 @@ async def create_categories(
     return data
 
 
-@categories_router.get("/categories/all", response_model=List[CategoriesOut])
+@categories_router.get("/all", response_model=List[CategoriesOut])
 async def get_all_cats(session: AsyncSession = Depends(get_async_session)):
 
     stat = select(Categories).order_by(desc(Categories.created_at))
@@ -43,7 +43,7 @@ async def get_all_cats(session: AsyncSession = Depends(get_async_session)):
 
 
 @categories_router.delete(
-    "/categories/delete/{uid}", status_code=status.HTTP_204_NO_CONTENT
+    "/delete/{uid}", status_code=status.HTTP_204_NO_CONTENT
 )
 async def delete(uid: uuid.UUID, session: AsyncSession = Depends(get_async_session)):
 
@@ -59,7 +59,7 @@ async def delete(uid: uuid.UUID, session: AsyncSession = Depends(get_async_sessi
         return {"message": f"Category with {uid} was no found"}
 
 
-@categories_router.patch("/categories/patch/{uid}")
+@categories_router.patch("/patch/{uid}")
 async def update_categories(
     uid: uuid.UUID,
     update_body: CategoriesCreate,
@@ -80,7 +80,7 @@ async def update_categories(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
 
-@categories_router.get("/categories/search/{uid}")
+@categories_router.get("/search/{uid}")
 async def search_categories(
     uid: uuid.UUID, session: AsyncSession = Depends(get_async_session)
 ):

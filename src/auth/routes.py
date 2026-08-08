@@ -73,9 +73,6 @@ async def user_login(
                 }
             )
 
-@user_router.get("/users/content", response_model=UserResponse)
-async def get_user_content( session : AsyncSession = Depends(get_async_session), current_user = Depends(get_current_user)):
 
-    return current_user
 
     
